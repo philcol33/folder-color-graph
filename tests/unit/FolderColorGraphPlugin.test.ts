@@ -109,7 +109,7 @@ describe('fork lifecycle integration', () => {
 			const folder = files.get('A') as TFolder
 			await plugin.assign(folder as never, 'blue')
 			expect(plugin.resolver.resolveColorForFile('A/Child/N.md')).toBe(
-				'#4f83cc'
+				'#a2c7ee'
 			)
 			const title = explorer.view.fileItems.A.el.querySelector(
 				'.nav-folder-title-content'
@@ -126,11 +126,11 @@ describe('fork lifecycle integration', () => {
 			).toBe('collapse-icon')
 			await plugin.assign(files.get('A/Child') as never, 'orange')
 			expect(plugin.resolver.resolveColorForFile('A/Child/N.md')).toBe(
-				'#ca8135'
+				'#efbe93'
 			)
 			await plugin.assign(files.get('A/Child') as never, null)
 			expect(plugin.resolver.resolveColorForFile('A/Child/N.md')).toBe(
-				'#4f83cc'
+				'#a2c7ee'
 			)
 			await plugin.assign(files.get('A/Child') as never, 'orange')
 			for (const [path, file] of [...files])
@@ -145,7 +145,7 @@ describe('fork lifecycle integration', () => {
 				'Archive/A/Child',
 			])
 			expect(plugin.resolver.resolveColorForFile('Archive/A/Child/N.md')).toBe(
-				'#ca8135'
+				'#efbe93'
 			)
 			await plugin.assign(files.get('AB') as never, 'green')
 			await app.vault.emit('delete', folder)

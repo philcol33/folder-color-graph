@@ -123,7 +123,7 @@ export class FolderColorSettingsTab extends PluginSettingTab {
 			'Preselect a stable suggestion when coloring a new folder.'
 		)
 		el.createEl('p', {
-			text: 'Automatic suggestions always use a color unique to its folder. When presets run out, a new color is generated.',
+			text: 'Automatic suggestions use unique pastel colors and generate new shades as needed.',
 		})
 		new Setting(el)
 			.setName('Remove repeated folder colors')
@@ -164,7 +164,7 @@ export class FolderColorSettingsTab extends PluginSettingTab {
 						})
 				)
 				.addColorPicker((p) =>
-					p.setValue(parseColor(color.value) ?? '#4f83cc').onChange((value) => {
+					p.setValue(parseColor(color.value) ?? '#a2c7ee').onChange((value) => {
 						void this.change(() => {
 							color.value = value
 						})
@@ -217,7 +217,7 @@ export class FolderColorSettingsTab extends PluginSettingTab {
 						settings.palette.push({
 							id: nanoid(),
 							name: 'New color',
-							value: '#4f83cc',
+							value: '#a2c7ee',
 						})
 					}, true)
 				})

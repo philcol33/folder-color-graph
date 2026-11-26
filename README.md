@@ -20,9 +20,9 @@ Folder Notes by LostPaul is supported read-only for Markdown inside/parent-folde
 - Replace existing repeated folder colors with **Make colors unique** in settings, or the **Make existing folder colors unique** command. The first assignment of each color is retained.
 - Add, edit, remove, reorder, or reset the palette. Removing/resetting a palette preserves assignments as custom hex colors.
 
-The eight default swatches use moderately saturated midtones: Blue `#4f83cc`, Orange `#ca8135`, Teal `#389b90`, Purple `#9174c6`, Rose `#c96d88`, Green `#789e46`, Red `#c46b61`, Ochre `#b49b44`. They balance hue separation and visibility on native light/dark graph backgrounds, avoiding neon colors. They are not a guarantee of WCAG text contrast on every theme. Presets have text names, keyboard focus and pressed-state labels; colors are never silently changed with the theme.
+The eight default swatches are pastel shades of blue, orange, teal, purple, rose, green, red, and ochre. Each swatch has a text name and keyboard selection.
 
-Suggestions use the first unused preset. When the palette runs out (or is empty), they generate a new custom color, selecting among midtones for separation from existing folder colors. Hex and RGB values are normalized to prevent repeats even under different names. Repeating **Assign suggested color** keeps a folder's existing unique color. Suggestions are checked when saved, so simultaneous actions cannot reserve the same color. Manual preset and custom choices remain available.
+Suggestions use the first unused pastel preset. When none are available, they generate a pastel shade chosen for separation from existing folder colors. Hex and RGB values are normalized to prevent repeats even under different names. Repeating **Assign suggested color** keeps a folder's existing color if it is pastel and unique. Suggestions are checked when saved, so simultaneous actions cannot reserve the same color. Manual preset and custom choices remain available.
 
 ## Installation and development
 

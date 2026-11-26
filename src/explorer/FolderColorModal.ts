@@ -56,7 +56,7 @@ export class FolderColorModal extends SetColorModal {
 		let customPicker: import('obsidian').ColorComponent | undefined
 		const update = () => {
 			customPicker?.setValue(
-				assignmentColor(selected, this.plugin.settings.palette) ?? '#4f83cc'
+				assignmentColor(selected, this.plugin.settings.palette) ?? '#a2c7ee'
 			)
 			choices.forEach((c) =>
 				c.button.setAttribute('aria-pressed', String(c.id === selected))
@@ -73,7 +73,7 @@ export class FolderColorModal extends SetColorModal {
 				customPicker = picker
 				picker
 					.setValue(
-						assignmentColor(selected, this.plugin.settings.palette) ?? '#4f83cc'
+						assignmentColor(selected, this.plugin.settings.palette) ?? '#a2c7ee'
 					)
 					.onChange((value) => {
 						acceptSuggestion = false

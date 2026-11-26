@@ -196,7 +196,7 @@ export class FolderColorGraphPlugin extends FileColorPlugin {
 	assignSuggested(folder: TFolder): Promise<void> {
 		return this.enqueueAssignment(() => {
 			const suggestion = this.suggest(folder.path)
-			if (!suggestion) throw new Error('No unused RGB colors remain.')
+			if (!suggestion) throw new Error('No unused pastel colors remain.')
 			return this.applyAssignment(folder, suggestion.id)
 		})
 	}

@@ -28,32 +28,34 @@ module.exports = class FolderColorGraphQA extends Plugin {
       await delay(1200)
       const graphFile = app.vault.configDir + '/graph.json'
       graphSnapshot = await app.vault.adapter.exists(graphFile) ? await app.vault.adapter.read(graphFile) : null
+      const preset = id => parseInt(original.palette.find(color => color.id === id).value.slice(1), 16)
+      const [blue, orange, purple, teal] = ['blue', 'orange', 'purple', 'teal'].map(preset)
       const node = path => leaf.view.renderer.nodes.find(n=>n.id===path)
       const rgb = path => node(path)?.getFillColor().rgb
       const course = base + '/University/VO Introduction to DH', child = course + '/Assignments'
       const lecture = course + '/Lecture 01.md', exercise = child + '/Exercise 01.md'
       await until(()=>node(lecture) && node(exercise))
-      check('global blue inheritance', rgb(lecture)===0x4f83cc)
-      check('global nested orange override', rgb(exercise)===0xca8135)
+      check('global blue inheritance', rgb(lecture)===blue)
+      check('global nested orange override', rgb(exercise)===orange)
       const locals = app.workspace.getLeavesOfType('localgraph')
-      check('local graph blue and orange', locals.length>0 && locals.some(l=>l.view.renderer?.nodes.some(n=>n.id===lecture && n.getFillColor().rgb===0x4f83cc) && l.view.renderer.nodes.some(n=>n.id===exercise && n.getFillColor().rgb===0xca8135)))
+      check('local graph blue and orange', locals.length>0 && locals.some(l=>l.view.renderer?.nodes.some(n=>n.id===lecture && n.getFillColor().rgb===blue) && l.view.renderer.nodes.some(n=>n.id===exercise && n.getFillColor().rgb===orange)))
       await p().assign(app.vault.getAbstractFileByPath(course),'purple')
-      check('live color change with open graph', rgb(lecture)===0x9174c6)
+      check('live color change with open graph', rgb(lecture)===purple)
       await p().assign(app.vault.getAbstractFileByPath(child),null)
-      check('removing child override restores inherited color', rgb(exercise)===0x9174c6)
+      check('removing child override restores inherited color', rgb(exercise)===purple)
       await p().assign(app.vault.getAbstractFileByPath(child),'orange')
       await p().assign(app.vault.getAbstractFileByPath(course),'blue')
       const outside = base+'/University/Outside Course'
       await p().assign(app.vault.getAbstractFileByPath(outside),'teal')
-      await until(()=>rgb(outside+'.md')===0x389b90)
-      check('outside-folder note correspondence',rgb(outside+'.md')===0x389b90)
+      await until(()=>rgb(outside+'.md')===teal)
+      check('outside-folder note correspondence',rgb(outside+'.md')===teal)
       // Exercise group precedence using an ephemeral native group-supplied node.color.
       const n=node(lecture), oldColor=n.color
       n.color={rgb:0xabcdef,a:1}
       p().settings.groupPrecedence='native'; await p().saveSettings()
       check('native group precedence',rgb(lecture)===0xabcdef)
       p().settings.groupPrecedence='folder'; await p().saveSettings()
-      check('folder color precedence',rgb(lecture)===0x4f83cc)
+      check('folder color precedence',rgb(lecture)===blue)
       n.color=oldColor
       const personal=base+'/Personal/Home.md'
       check('uncolored note retains native fill',rgb(personal)===leaf.view.renderer.colors.fill.rgb)
@@ -64,25 +66,25 @@ module.exports = class FolderColorGraphQA extends Plugin {
       await app.vault.create(folder.path+'/Child/QA Child.md','# QA Child\n\n[[Course]]\n')
       await p().assign(folder,'blue')
       await p().assign(app.vault.getAbstractFileByPath(folder.path+'/Child'),'orange')
-      await until(()=>rgb(note.path)===0x4f83cc)
-      check('graph receives newly created notes',rgb(note.path)===0x4f83cc)
+      await until(()=>rgb(note.path)===blue)
+      check('graph receives newly created notes',rgb(note.path)===blue)
       const oldPath=folder.path
       await app.fileManager.renameFile(folder,qa+'/Übungen (2026) # & é')
       await app.fileManager.renameFile(note,folder.path+'/Übungen (2026) # & é.md')
-      await until(()=>rgb(note.path)===0x4f83cc)
+      await until(()=>rgb(note.path)===blue)
       check('rename retains folder and child assignments',p().settings.fileColors.some(a=>a.path===folder.path && a.color==='blue') && p().settings.fileColors.some(a=>a.path===folder.path+'/Child' && a.color==='orange') && !p().settings.fileColors.some(a=>a.path===oldPath || a.path.startsWith(oldPath+'/')))
       await app.vault.createFolder(qa+'/Archive')
       await app.fileManager.renameFile(folder,qa+'/Archive/'+folder.name)
-      await until(()=>rgb(note.path)===0x4f83cc)
-      check('move retains graph inheritance',rgb(folder.path+'/Child/QA Child.md')===0xca8135)
+      await until(()=>rgb(note.path)===blue)
+      check('move retains graph inheritance',rgb(folder.path+'/Child/QA Child.md')===orange)
       const fresh=await app.vault.create(folder.path+'/QA New.md','# QA New\n')
-      await until(()=>rgb(fresh.path)===0x4f83cc)
-      check('new descendant inherits automatically',rgb(fresh.path)===0x4f83cc)
+      await until(()=>rgb(fresh.path)===blue)
+      check('new descendant inherits automatically',rgb(fresh.path)===blue)
       await app.plugins.disablePlugin(id)
-      check('unload restores native graph color',rgb(lecture)!==0x4f83cc)
+      check('unload restores native graph color',rgb(lecture)!==blue)
       await app.plugins.enablePlugin(id)
-      await until(()=>rgb(lecture)===0x4f83cc)
-      check('reload restores persisted colors',rgb(note.path)===0x4f83cc)
+      await until(()=>rgb(lecture)===blue)
+      check('reload restores persisted colors',rgb(note.path)===blue)
       const deleted=folder.path
       await app.fileManager.trashFile(folder)
       await until(()=>!node(note.path))

@@ -36,6 +36,21 @@ function hexForHsl(hue: number, saturation: number, lightness: number): string {
 function channels(hex: string): number[] {
 	return [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16))
 }
+
+export function isPastelColor(hex: string): boolean {
+	const rgb = channels(hex)
+	const min = Math.min(...rgb)
+	const max = Math.max(...rgb)
+	const lightness = (min + max) / 510
+	const saturation = (max - min) / (510 - min - max)
+	return (
+		lightness >= 0.73 &&
+		lightness <= 0.89 &&
+		saturation >= 0.3 &&
+		saturation <= 0.78
+	)
+}
+
 function seedForPath(path: string): number {
 	let hash = 2166136261
 	for (let i = 0; i < path.length; i++)
@@ -60,7 +75,12 @@ export function suggestColorForFolder(
 		if (hex) used.add(hex)
 	}
 	const currentHex = current && assignmentColor(current.color, palette)
-	if (current && currentHex && !used.has(currentHex)) {
+	if (
+		current &&
+		currentHex &&
+		isPastelColor(currentHex) &&
+		!used.has(currentHex)
+	) {
 		const id = current.color
 		const preset = palette.find((c) => c.id === id)
 		return {
@@ -71,11 +91,12 @@ export function suggestColorForFolder(
 	}
 	for (const color of palette) {
 		const hex = parseColor(color.value)
-		if (hex && !used.has(hex)) return { ...color, value: hex }
+		if (hex && isPastelColor(hex) && !used.has(hex))
+			return { ...color, value: hex }
 	}
 
 	// Palette exhaustion creates a custom hex assignment; it never wraps the palette.
-	// Score moderately saturated midtones by their minimum RGB distance from used colors.
+	// Score pastel candidates by their minimum RGB distance from used colors.
 	const reserved = new Set<string>()
 	for (const color of palette) {
 		const id = parseColor(color.id)
@@ -88,8 +109,8 @@ export function suggestColorForFolder(
 		bestDistance = -1
 	for (let i = 0; i < 96; i++) {
 		const hue = ((seed % 360) + i * 137.507764) % 360
-		for (const saturation of [0.55, 0.7])
-			for (const lightness of [0.47, 0.6]) {
+		for (const saturation of [0.35, 0.55, 0.72])
+			for (const lightness of [0.74, 0.8, 0.87]) {
 				const hex = hexForHsl(hue, saturation, lightness)
 				if (unavailable(hex)) continue
 				const rgb = channels(hex)
@@ -106,11 +127,11 @@ export function suggestColorForFolder(
 			}
 	}
 	if (!best) {
-		// An odd stride visits every 24-bit RGB value. N occupied values need at most N+1 probes.
+		// An odd stride visits every 24-bit RGB value, including every remaining pastel.
 		let rgb = seed & 0xffffff
-		for (let i = 0; i <= Math.min(0xffffff, used.size + reserved.size); i++) {
+		for (let i = 0; i <= 0xffffff; i++) {
 			const hex = '#' + rgb.toString(16).padStart(6, '0')
-			if (!unavailable(hex)) {
+			if (!unavailable(hex) && isPastelColor(hex)) {
 				best = hex
 				break
 			}
@@ -141,7 +162,7 @@ export function uniquifyFolderColors(
 			result.filter((a) => isFolder(a.path)),
 			palette
 		)
-		if (!suggestion) throw new Error('No unused RGB colors remain.')
+		if (!suggestion) throw new Error('No unused pastel colors remain.')
 		a.color = suggestion.id
 		seen.add(suggestion.value)
 	}

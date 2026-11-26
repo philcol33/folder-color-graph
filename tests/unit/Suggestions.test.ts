@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+	isPastelColor,
 	suggestColorForFolder,
 	uniquifyFolderColors,
 } from '../../src/colors/SuggestedColor'
@@ -19,19 +20,20 @@ describe('strictly unique suggestions', () => {
 		expect(first).toEqual(
 			suggestColorForFolder('A/New', assignments, p.slice(0, 2))
 		)
-		expect(['#4f83cc', '#ca8135', '#389b90']).not.toContain(first.value)
+		expect(p.slice(0, 2).map((color) => color.value)).not.toContain(first.value)
+		expect(isPastelColor(first.value)).toBe(true)
 		expect(assignmentColor(first.id, p)).toBe(first.value)
 	})
 	it('normalizes RGB/custom colors and duplicate palette entries', () => {
 		const palette = [
-			{ id: 'duplicate', name: 'Blue', value: 'rgb(79,131,204)' },
+			{ id: 'duplicate', name: 'Blue', value: 'rgb(162,199,238)' },
 			p[0],
 			p[1],
 		]
 		expect(
 			suggestColorForFolder(
 				'New',
-				[{ path: 'Other', color: '#4F83CC' }],
+				[{ path: 'Other', color: '#A2C7EE' }],
 				palette
 			)?.id
 		).toBe('orange')
@@ -51,8 +53,8 @@ describe('strictly unique suggestions', () => {
 			)?.id
 		).toBe('blue')
 		expect(
-			suggestColorForFolder('A', [{ path: 'A', color: '#123456' }], p)?.id
-		).toBe('#123456')
+			suggestColorForFolder('A', [{ path: 'A', color: '#c3d6e9' }], p)?.id
+		).toBe('#c3d6e9')
 		expect(
 			suggestColorForFolder(
 				'A',
@@ -64,11 +66,23 @@ describe('strictly unique suggestions', () => {
 			)?.id
 		).toBe('orange')
 	})
-	it('never repeats a color across 200 assignments beyond the eight presets', () => {
+	it('replaces a vivid current color and skips vivid presets', () => {
+		const vividPalette = [{ id: 'vivid', name: 'Vivid', value: '#4f83cc' }]
+		const result = suggestColorForFolder(
+			'A',
+			[{ path: 'A', color: 'vivid' }],
+			vividPalette
+		)
+		expect(result?.id).not.toBe('vivid')
+		expect(result && isPastelColor(result.value)).toBe(true)
+	})
+	it('assigns 200 unique pastel colors across and beyond the eight presets', () => {
 		const assignments: { path: string; color: string }[] = [],
 			used = new Set<string>()
 		for (let i = 0; i < 200; i++) {
 			const suggested = suggestColorForFolder(`Folders/${i}`, assignments, p)!
+			expect(isPastelColor(suggested.value)).toBe(true)
+			if (i < p.length) expect(suggested.id).toBe(p[i].id)
 			expect(used.has(suggested.value)).toBe(false)
 			used.add(suggested.value)
 			assignments.push({ path: `Folders/${i}`, color: suggested.id })
